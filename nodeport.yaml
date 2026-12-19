@@ -1,0 +1,56 @@
+# ПЕЧАТЬ 13 — МАЯК
+# Маяк горит, но порт ему назначает сам кластер.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beacon-page
+  labels:
+    quest: seal-13
+data:
+  index.html: |
+    <html><body style="background:#0a0a0a;color:#33ff33;font-family:monospace;padding:2em">
+    <h1>ПЕЧАТЬ 13 СНЯТА</h1>
+    <p>ФРАГМЕНТ XIII: comet</p>
+    <p>КООРДИНАТЫ ЛЕГЕНДЫ, часть 1 из 2: zzPzt8</p>
+    <p>(вторая половина — у последней печати)</p>
+    <p>KUBE</p></body></html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beacon
+  labels:
+    quest: seal-13
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: beacon
+  template:
+    metadata:
+      labels:
+        app: beacon
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25
+          volumeMounts:
+            - name: page
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: page
+          configMap:
+            name: beacon-page
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: beacon-svc
+  labels:
+    quest: seal-13
+spec:
+  type: NodePort
+  selector:
+    app: beacon
+  ports:
+    - port: 80
